@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PARAMETRIC ARCHITECTURE LAB</title>
+<style>
+:root{--bg:#080d16;--panel:#101a29;--panel2:#142236;--line:#26384d;--text:#e8f0f7;--muted:#8ea3b9;--cyan:#63d7e8;--gold:#e4bd78;--green:#8ed8b1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1a3048 0,#080d16 55%);color:var(--text);font-family:Inter,"Noto Sans TC",system-ui,sans-serif;min-height:100vh}
+header{padding:25px 4vw 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:end;gap:20px}
+.eyebrow{font-size:10px;letter-spacing:3px;color:var(--cyan);font-weight:700}.brand{font-size:clamp(22px,3vw,34px);letter-spacing:1.5px;font-weight:750;margin-top:7px}.sub{color:var(--muted);font-size:12px;margin-top:5px}.status{font-size:10px;letter-spacing:1px;color:var(--green);border:1px solid #315c55;padding:8px 11px;border-radius:30px}
+nav{display:flex;gap:8px;padding:16px 4vw 0}.tab{background:transparent;color:var(--muted);border:1px solid var(--line);padding:11px 17px;border-radius:8px 8px 0 0;cursor:pointer;font-size:12px;letter-spacing:.5px}.tab.active{background:var(--panel);color:var(--cyan);border-bottom-color:var(--panel)}
+main{padding:0 4vw 35px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:14px}
+.viewer-wrap{position:relative;min-height:560px;background:linear-gradient(145deg,#0d1826,#09111d);border:1px solid #20344a;border-radius:9px;overflow:hidden}
+canvas{display:block;width:100%;height:100%;min-height:560px;touch-action:none}.view-label{position:absolute;left:18px;top:16px;pointer-events:none}.view-label strong{display:block;font-size:12px;letter-spacing:1.5px}.view-label span{font-size:10px;color:var(--muted)}.hint{position:absolute;bottom:13px;left:17px;color:#7890a8;font-size:10px;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:12px}.panel{background:#0c1522;border:1px solid var(--line);border-radius:9px;padding:15px}.panel h3{font-size:11px;letter-spacing:1.6px;color:var(--cyan);margin:0 0 14px}.control{margin:14px 0}.control-head{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-bottom:7px}.control-head span:last-child{color:var(--gold);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}select{width:100%;background:#142236;border:1px solid #31465d;color:var(--text);padding:10px;border-radius:6px;font-size:12px}
+.btnrow{display:flex;gap:7px;flex-wrap:wrap}.btn{background:#16283a;color:var(--text);border:1px solid #36516a;border-radius:6px;padding:9px 11px;font-size:10px;letter-spacing:.5px;cursor:pointer}.btn.primary{background:#173744;border-color:#397d8c;color:#a7edf4}.btn:hover{filter:brightness(1.2)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#111f30;border:1px solid #23384d;border-radius:7px;padding:10px}.metric small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px}.metric b{display:block;margin-top:5px;font-size:15px;color:var(--gold);font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:10px;line-height:1.7}.formula{font-family:Georgia,serif;color:#d9e8f2;font-size:12px;line-height:1.7;overflow-wrap:anywhere}.hidden{display:none!important}
+.shape-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}.shape{padding:10px 7px;border:1px solid #2b4055;background:#111f30;border-radius:6px;color:#b7c8d7;font-size:10px;cursor:pointer}.shape.active{border-color:var(--cyan);color:var(--cyan);background:#12303a}
+footer{padding:14px 4vw 24px;color:#61778e;font-size:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.viewer-wrap,canvas{min-height:420px}.side{display:grid;grid-template-columns:1fr 1fr}.panel:last-child{grid-column:1/-1}}
+@media(max-width:560px){header{align-items:start;flex-direction:column}.status{display:none}.side{display:flex}.viewer-wrap,canvas{min-height:360px}.workspace{padding:8px}nav{padding-left:3vw}main{padding-left:3vw;padding-right:3vw}}
+</style>
+</head>
+<body>
+<header><div><div class="eyebrow">GEOMETRY × COMPUTATIONAL DESIGN</div><div class="brand">PARAMETRIC ARCHITECTURE LAB</div><div class="sub">參數式建築與曲面幾何實驗室 · INTERACTIVE SURFACE STUDY</div></div><div class="status">● LIVE MODEL / INTERACTIVE</div></header>
+<nav><button class="tab active" data-tab="tao">01　TAO ZHU YIN YUAN</button><button class="tab" data-tab="studio">02　FREE FORM STUDIO</button></nav>
+<main>
+<section class="workspace" id="tao">
+<div class="viewer-wrap"><canvas id="view1"></canvas><div class="view-label"><strong>TAO ZHU YIN YUAN / PARAMETRIC STUDY</strong><span>SPIRAL TOWER · CONCEPTUAL GEOMETRY MODEL</span></div><div class="hint">拖曳旋轉視角　·　滾輪縮放</div></div>
+<aside class="side">
+<div class="panel"><h3>BUILDING PARAMETERS</h3>
+<div class="control"><div class="control-head"><label>每層旋轉角度</label><span id="v-rot">4.5°</span></div><input id="rot" type="range" min="0" max="9" step=".1" value="4.5"></div>
+<div class="control"><div class="control-head"><label>總樓層數</label><span id="v-floors">21</span></div><input id="floors" type="range" min="5" max="30" step="1" value="21"></div>
+<div class="control"><div class="control-head"><label>建築總高度</label><span id="v-height">93.2 m</span></div><input id="height" type="range" min="35" max="130" step=".5" value="93.2"></div>
+<div class="control"><div class="control-head"><label>陽台外擴程度</label><span id="v-extend">1.00×</span></div><input id="extend" type="range" min=".65" max="1.5" step=".01" value="1"></div>
+<div class="control"><div class="control-head"><label>整體傾斜角</label><span id="v-tilt">0°</span></div><input id="tilt" type="range" min="-12" max="12" step=".5" value="0"></div>
+<div class="btnrow"><button class="btn primary" id="resetTao">↺ RESTORE BASELINE</button><button class="btn" id="spinTao">旋轉方向：順時針</button></div>
+</div>
+<div class="panel"><h3>GEOMETRY DATA</h3><div class="metrics">
+<div class="metric"><small>FLOORS</small><b id="m-floor">21</b></div><div class="metric"><small>HEIGHT</small><b id="m-height">93.2 m</b></div>
+<div class="metric"><small>TOTAL TWIST</small><b id="m-twist">94.5°</b></div><div class="metric"><small>FLOOR STEP</small><b id="m-step">4.5°</b></div></div>
+<p class="note">此模型為參數化概念近似，用來展示逐層旋轉的幾何效果，並非建築 BIM 或精確施工模型。</p></div>
+</aside></section>
+<section class="workspace hidden" id="studio">
+<div class="viewer-wrap"><canvas id="view2"></canvas><div class="view-label"><strong>FREE FORM STUDIO / SURFACE GENERATOR</strong><span id="shapeSubtitle">HELICOID · PARAMETRIC SURFACE</span></div><div class="hint">拖曳旋轉視角　·　滾輪縮放</div></div>
+<aside class="side">
+<div class="panel"><h3>SELECT A BASE SURFACE</h3><div class="shape-grid">
+<button class="shape" data-shape="cylinder">圓柱面</button><button class="shape" data-shape="cone">圓錐面</button><button class="shape" data-shape="sphere">球面</button><button class="shape" data-shape="torus">環面</button><button class="shape active" data-shape="helicoid">螺旋面</button><button class="shape" data-shape="catenoid">懸鏈面</button>
+</div>
+<div class="control"><div class="control-head"><label>主要尺度 / 半徑</label><span id="v-size">1.8</span></div><input id="size" type="range" min=".6" max="3.2" step=".05" value="1.8"></div>
+<div class="control"><div class="control-head"><label>高度 / 延伸</label><span id="v-tall">3.0</span></div><input id="tall" type="range" min="1" max="5" step=".1" value="3"></div>
+<div class="control"><div class="control-head"><label>扭轉 / 形變</label><span id="v-twist">1.2</span></div><input id="twist" type="range" min="0" max="3" step=".05" value="1.2"></div>
+<div class="control"><div class="control-head"><label>截面比例</label><span id="v-ratio">1.00</span></div><input id="ratio" type="range" min=".4" max="1.8" step=".05" value="1"></div>
+<div class="btnrow"><button class="btn primary" id="resetStudio">↺ RESET PARAMETERS</button><button class="btn" id="wire">線框模式：OFF</button></div></div>
+<div class="panel"><h3>SURFACE INFORMATION</h3><div class="formula" id="formula">x(u,v) = (u cos v, u sin v, cv)<br>H = 0　·　K &lt; 0</div><p class="note" id="surfaceNote">螺旋面是講義中的極小曲面例子。調整扭轉參數，可觀察曲面形狀變化。</p><div class="metrics"><div class="metric"><small>MODEL</small><b id="m-shape">HELICOID</b></div><div class="metric"><small>PARAMETER</small><b id="m-param">1.20</b></div></div></div>
+</aside></section>
+</main>
+<footer><span>PARAMETRIC ARCHITECTURE LAB · STUDENT CONCEPT DEMO</span><span>Chapter 3 concepts: parametrized surfaces · Gaussian curvature · mean curvature</span></footer>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+function setup(canvasId){
+ const canvas=$(canvasId),renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0x091321,0);
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.1,1000);camera.position.set(8,7,11);
+ scene.add(new THREE.HemisphereLight(0xc8e7ff,0x172235,2));
+ const key=new THREE.DirectionalLight(0xffffff,2.5);key.position.set(7,10,6);scene.add(key);
+ const fill=new THREE.DirectionalLight(0x54cde0,1.2);fill.position.set(-8,2,-5);scene.add(fill);
+ const grid=new THREE.GridHelper(14,28,0x29445d,0x1b2c40);grid.position.y=-2.5;scene.add(grid);
+ const group=new THREE.Group();scene.add(group);
+ let dragging=false,px=0,py=0,rotY=-.55,rotX=-.18,dist=14;
+ canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointerup',()=>dragging=false);
+ canvas.addEventListener('pointermove',e=>{if(!dragging)return;rotY+=(e.clientX-px)*.008;rotX+=(e.clientY-py)*.006;rotX=Math.max(-1.2,Math.min(1.2,rotX));px=e.clientX;py=e.clientY});
+ canvas.addEventListener('wheel',e=>{dist=Math.max(6,Math.min(27,dist+e.deltaY*.012));e.preventDefault()},{passive:false});
+ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+ const ro=new ResizeObserver(resize);ro.observe(canvas);resize();
+ function render(){requestAnimationFrame(render);group.rotation.y=rotY;group.rotation.x=rotX;camera.position.set(Math.sin(0)*dist,dist*.55,dist);camera.lookAt(0,0,0);renderer.render(scene,camera)}
+ render();return {scene,group,renderer};
+}
+const mat=new THREE.MeshStandardMaterial({color:0x65cbd8,metalness:.48,roughness:.3,side:THREE.DoubleSide});
+const glass=new THREE.MeshStandardMaterial({color:0x8ed8e4,metalness:.25,roughness:.22,transparent:true,opacity:.5,side:THREE.DoubleSide});
+const gold=new THREE.MeshStandardMaterial({color:0xd5b17b,metalness:.5,roughness:.3});
+const a=setup('view1'),b=setup('view2');
+function clear(g){while(g.children.length){const o=g.children.pop();o.geometry?.dispose()}}
+let clockwise=true;
+function buildTao(){
+ clear(a.group);
+ const n=+$('floors').value,h=+$('height').value/Math.max(1,n),step=+$('rot').value*Math.PI/180*(clockwise?-1:1),ext=+$('extend').value,tilt=+$('tilt').value*Math.PI/180;
+ const baseR=1.55;
+ for(let i=0;i<n;i++){
+  const t=n<=1?0:i/(n-1),ang=i*step;
+  const r=baseR*ext*(.92+.08*Math.sin(t*Math.PI));
+  const floor=new THREE.Group();floor.position.set(Math.sin(tilt)*t*1.6,(i-(n-1)/2)*h,0);floor.rotation.y=ang;floor.rotation.z=tilt;
+  const slab=new THREE.Mesh(new THREE.CylinderGeometry(r*1.08,r*1.08,.075,6,1,false),gold);floor.add(slab);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(r*.78,r*.78,h*.83,6,1,false),glass);body.position.y=h*.43;floor.add(body);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(r*1.02,.035,6,64),mat);rim.rotation.x=Math.PI/2;rim.position.y=h*.85;floor.add(rim);
+  a.group.add(floor);
+ }
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(2.25,2.4,.22,48),new THREE.MeshStandardMaterial({color:0x263e50,metalness:.4,roughness:.6}));base.position.y=-(n*h)/2-.18;a.group.add(base);
+ $('v-rot').textContent=$('rot').value+'°';$('v-floors').textContent=n;$('v-height').textContent=h*n.toFixed(1)+' m';
+ $('v-extend').textContent=ext.toFixed(2)+'×';$('v-tilt').textContent=$('tilt').value+'°';
+ $('m-floor').textContent=n;$('m-height').textContent=(h*n).toFixed(1)+' m';$('m-step').textContent=$('rot').value+'°';$('m-twist').textContent=(n*+$('rot').value).toFixed(1)+'°';
+}
+['rot','floors','height','extend','tilt'].forEach(id=>$(id).addEventListener('input',buildTao));
+$('resetTao').onclick=()=>{Object.entries({rot:4.5,floors:21,height:93.2,extend:1,tilt:0}).forEach(([k,v])=>$(k).value=v);clockwise=true;$('spinTao').textContent='旋轉方向：順時針';buildTao()};
+$('spinTao').onclick=()=>{clockwise=!clockwise;$('spinTao').textContent='旋轉方向：'+(clockwise?'順時針':'逆時針');buildTao()};
+let shape='helicoid',wire=false;
+const names={cylinder:'CYLINDER',cone:'CONE',sphere:'SPHERE',torus:'TORUS',helicoid:'HELICOID',catenoid:'CATENOID'};
+function surfacePoint(u,v,s,t,w,q){
+ if(shape==='cylinder')return [s*Math.cos(u)*q,s*Math.sin(u), (v-.5)*t*2];
+ if(shape==='cone'){let r=s*(.12+.88*v);return [r*Math.cos(u)*q,r*Math.sin(u),(v-.5)*t*2]}
+ if(shape==='sphere'){let ph=(v-.5)*Math.PI;return [s*Math.cos(ph)*Math.cos(u)*q,s*Math.cos(ph)*Math.sin(u),s*Math.sin(ph)]}
+ if(shape==='torus'){let R=s,r=.45*w+.12;return [(R+r*Math.cos(v))*Math.cos(u)*q,(R+r*Math.cos(v))*Math.sin(u),(R+r*Math.cos(v))*Math.sin(u)*0+r*Math.sin(v)]}
+ if(shape==='helicoid'){let x=(v-.5)*2*s;let ang=u*w*1.7;return [x*Math.cos(ang)*q,x*Math.sin(ang),(u-.5)*t*2]}
+ if(shape==='catenoid'){let vv=(v-.5)*1.5;let rr=.55*Math.cosh(vv)*s;return [rr*Math.cos(u)*q,rr*Math.sin(u),vv*t]}
+}
+function makeSurface(){
+ clear(b.group);const s=+$('size').value,t=+$('tall').value,w=+$('twist').value,q=+$('ratio').value;
+ const nu=shape==='helicoid'?80:96,nv=56,verts=[],indices=[];
+ for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const p=surfacePoint(i/nu*Math.PI*2,j/nv,s,t,w,q);verts.push(...p)}
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){let k=j*(nu+1)+i;indices.push(k,k+1,k+nu+2,k,k+nu+2,k+nu+1)}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
+ const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:shape==='catenoid'?0xe1b978:0x58c9dc,metalness:.35,roughness:.28,side:THREE.DoubleSide,wireframe:wire}));b.group.add(mesh);
+ const edges=new THREE.LineSegments(new THREE.WireframeGeometry(geo),new THREE.LineBasicMaterial({color:0x9ceaf0,transparent:true,opacity:wire?.75:.16}));b.group.add(edges);
+ $('shapeSubtitle').textContent=names[shape]+' · PARAMETRIC SURFACE';$('m-shape').textContent=names[shape];$('m-param').textContent=w.toFixed(2);
+ const data={
+ cylinder:['x(u,v) = (r cos u, r sin u, v)','K = 0','圓柱面屬於講義提到的可展直紋曲面；在正則部分，K = 0。'],
+ cone:['x(u,v) = (rv cos u, rv sin u, hv)','K = 0（正則部分）','圓錐面是直紋曲面的例子；尖點不屬於正則部分。'],
+ sphere:['x(u,v) = (r cos v cos u, r cos v sin u, r sin v)','K > 0','球面可用來觀察正曲率的曲面外觀。'],
+ torus:['環面：以圓周繞軸旋轉形成','K 隨位置改變','觀察環面不同位置的彎曲方向與形狀。'],
+ helicoid:['x(u,v) = (u cos v, u sin v, cv)','H = 0　·　K < 0','螺旋面是講義中的極小曲面例子。H = 0 不代表平面；它仍然具有彎曲。'],
+ catenoid:['x(u,v) = (a cosh v cos u, a cosh v sin u, av)','H = 0　·　K < 0','懸鏈面是講義中的另一個極小曲面例子；可觀察中間收縮、上下張開的形狀。']
+ };
+ $('formula').innerHTML=data[shape][0]+'<br>'+data[shape][1];$('surfaceNote').textContent=data[shape][2];
+ $('v-size').textContent=s.toFixed(2);$('v-tall').textContent=t.toFixed(1);$('v-twist').textContent=w.toFixed(2);$('v-ratio').textContent=q.toFixed(2);
+}
+document.querySelectorAll('[data-shape]').forEach(btn=>btn.onclick=()=>{shape=btn.dataset.shape;document.querySelectorAll('[data-shape]').forEach(x=>x.classList.toggle('active',x===btn));makeSurface()});
+['size','tall','twist','ratio'].forEach(id=>$(id).addEventListener('input',makeSurface));
+$('resetStudio').onclick=()=>{Object.entries({size:1.8,tall:3,twist:1.2,ratio:1}).forEach(([k,v])=>$(k).value=v);makeSurface()};
+$('wire').onclick=()=>{wire=!wire;$('wire').textContent='線框模式：'+(wire?'ON':'OFF');makeSurface()};
+document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));$('tao').classList.toggle('hidden',btn.dataset.tab!=='tao');$('studio').classList.toggle('hidden',btn.dataset.tab!=='studio');setTimeout(()=>{if(btn.dataset.tab==='tao')buildTao();else makeSurface()},80)});
+buildTao();makeSurface();
+</script>
+</body></html>
